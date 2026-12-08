@@ -1,0 +1,8 @@
+{
+  "name": "estoque-shopee",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Funções da integração Shopee do sistema de estoque A+ Visual",
+  "engines": { "node": ">=18" },
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}
