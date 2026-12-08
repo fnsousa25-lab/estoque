@@ -7,7 +7,7 @@ const BASE = ['artifacts', APP_ID, 'public', 'data'];
 function cfg() {
   const clean = v => String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
   const partnerId = Number(clean(process.env.SHOPEE_PARTNER_ID) || 0);
-  const partnerKey = clean(process.env.SHOPEE_PARTNER_KEY);
+  const partnerKey = clean(process.env.SHOPEE_PARTNER_KEY).replace(/\s+/g, ''); // a chave nunca tem espaço nem quebra de linha
   const host = (clean(process.env.SHOPEE_HOST) || 'https://partner.test-stable.shopeemobile.com').replace(/\/+$/, '');
   if (!partnerId || !partnerKey) throw new Error('Faltam SHOPEE_PARTNER_ID / SHOPEE_PARTNER_KEY nas variáveis de ambiente.');
   return { partnerId, partnerKey, host };
