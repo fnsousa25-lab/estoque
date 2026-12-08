@@ -6,6 +6,7 @@ module.exports = async (req, res) => {
     const days = Number((req.query || {}).days) || 3;
     res.status(200).json({ ok: true, ...(await S.syncOrders(db, { days })) });
   } catch (e) {
+    console.error('[shopee/sync]', e.message);
     try { await S.col(db, 'shopee_config').doc('sync').set({ at: Date.now(), ok: false, error: String(e.message).slice(0, 300) }, { merge: true }); } catch (_) {}
     res.status(500).json({ ok: false, error: e.message });
   }
