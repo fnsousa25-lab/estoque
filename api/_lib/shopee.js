@@ -5,9 +5,10 @@ const APP_ID = process.env.FIREBASE_APP_ID || 'e-stock-pro-1';
 const BASE = ['artifacts', APP_ID, 'public', 'data'];
 
 function cfg() {
-  const partnerId = Number(process.env.SHOPEE_PARTNER_ID || 0);
-  const partnerKey = process.env.SHOPEE_PARTNER_KEY || '';
-  const host = (process.env.SHOPEE_HOST || 'https://partner.test-stable.shopeemobile.com').replace(/\/+$/, '');
+  const clean = v => String(v || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  const partnerId = Number(clean(process.env.SHOPEE_PARTNER_ID) || 0);
+  const partnerKey = clean(process.env.SHOPEE_PARTNER_KEY);
+  const host = (clean(process.env.SHOPEE_HOST) || 'https://partner.test-stable.shopeemobile.com').replace(/\/+$/, '');
   if (!partnerId || !partnerKey) throw new Error('Faltam SHOPEE_PARTNER_ID / SHOPEE_PARTNER_KEY nas variáveis de ambiente.');
   return { partnerId, partnerKey, host };
 }
