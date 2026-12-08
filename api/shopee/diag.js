@@ -14,6 +14,20 @@ module.exports = async (req, res) => {
   if ((req.query || {}).probe) {
     const pid = out.partnerId, path = '/api/v2/shop/auth_partner';
     const variants = { 'A_texto_inteiro': pk, 'B_hex_depois_do_shpk': /^shpk[0-9a-f]+$/i.test(pk) && pk.length % 2 === 0 ? Buffer.from(pk.slice(4), 'hex') : null, 'C_sem_prefixo_texto': pk.replace(/^shpk/i, '') };
+    const hosts = [out.host, 'https://partner.test-stable.shopeemobile.com', 'https://openplatform.sandbox.test-stable.shopee.com.br', 'https://openplatform.test-stable.shopee.cn', 'https://partner.shopeemobile.com', 'https://openplatform.shopee.com.br'].filter((h, i, a) => h && a.indexOf(h) === i);
+    out.hostsTestados = {};
+    for (const h of hosts) {
+      for (const [name, key] of Object.entries({ A: pk, B: variants.B_hex_depois_do_shpk })) {
+        if (!key) continue;
+        try {
+          const ts = Math.floor(Date.now() / 1000);
+          const sign = crypto.createHmac('sha256', key).update(`${pid}${path}${ts}`).digest('hex');
+          const r = await fetch(`${h}${path}?partner_id=${pid}&timestamp=${ts}&sign=${sign}&redirect=${encodeURIComponent('https://estoqueshopee.vercel.app/api/shopee/callback')}`, { redirect: 'manual', signal: AbortSignal.timeout(8000) });
+          const body = await r.text(); const err = /"error"\s*:\s*"([^"]*)"/.exec(body);
+          out.hostsTestados[h + ' [' + name + ']'] = { status: r.status, erro: err ? err[1] : null, aceita: !err };
+        } catch (e) { out.hostsTestados[h + ' [' + name + ']'] = 'falha: ' + e.message; }
+      }
+    }
     out.probe = {};
     for (const [name, key] of Object.entries(variants)) {
       if (!key) { out.probe[name] = 'n/a'; continue; }
