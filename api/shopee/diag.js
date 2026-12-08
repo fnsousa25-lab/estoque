@@ -1,12 +1,31 @@
-// Diagnóstico sem expor segredos: só tamanhos e os 4 primeiros caracteres da chave
+// Diagnóstico sem expor segredos. Com ?probe=1 testa, direto na Shopee, quais formas de assinar são aceitas.
+const crypto = require('crypto');
 module.exports = async (req, res) => {
   const raw = k => String(process.env[k] || '');
-  const pk = raw('SHOPEE_PARTNER_KEY');
-  res.status(200).json({
+  const clean = v => String(v || '').trim().replace(/^["']+|["']+$/g, '').replace(/\s+/g, '');
+  const pk = clean(raw('SHOPEE_PARTNER_KEY'));
+  const out = {
     partnerId: raw('SHOPEE_PARTNER_ID').trim(),
     host: raw('SHOPEE_HOST').trim(),
-    partnerKey: { length: pk.length, lengthTrimmed: pk.trim().length, prefix: pk.trim().slice(0, 4), hasSpaceOrNewline: /\s/.test(pk), lengthSemEspacos: pk.replace(/\s+/g, '').length, formatoPadraoShpk64: /^shpk[0-9a-f]{64}$/i.test(pk.replace(/\s+/g, '')), hasQuotes: /["']/.test(pk) },
+    partnerKey: { length: raw('SHOPEE_PARTNER_KEY').length, lengthSemEspacos: pk.length, prefix: pk.slice(0, 4), formatoPadraoShpk64: /^shpk[0-9a-f]{64}$/i.test(pk) },
     tokenKeyLength: raw('SHOPEE_TOKEN_KEY').length,
     firebaseServiceAccount: { present: !!raw('FIREBASE_SERVICE_ACCOUNT'), looksLikeJson: raw('FIREBASE_SERVICE_ACCOUNT').trim().startsWith('{') }
-  });
+  };
+  if ((req.query || {}).probe) {
+    const pid = out.partnerId, path = '/api/v2/shop/auth_partner';
+    const variants = { 'A_texto_inteiro': pk, 'B_hex_depois_do_shpk': /^shpk[0-9a-f]+$/i.test(pk) && pk.length % 2 === 0 ? Buffer.from(pk.slice(4), 'hex') : null, 'C_sem_prefixo_texto': pk.replace(/^shpk/i, '') };
+    out.probe = {};
+    for (const [name, key] of Object.entries(variants)) {
+      if (!key) { out.probe[name] = 'n/a'; continue; }
+      try {
+        const ts = Math.floor(Date.now() / 1000);
+        const sign = crypto.createHmac('sha256', key).update(`${pid}${path}${ts}`).digest('hex');
+        const r = await fetch(`${out.host}${path}?partner_id=${pid}&timestamp=${ts}&sign=${sign}&redirect=${encodeURIComponent('https://estoqueshopee.vercel.app/api/shopee/callback')}`, { redirect: 'manual' });
+        const ct = r.headers.get('content-type') || '', body = await r.text();
+        const err = /"error"\s*:\s*"([^"]*)"/.exec(body);
+        out.probe[name] = { status: r.status, tipo: ct.split(';')[0], erro: err ? err[1] : null, aceita: !err };
+      } catch (e) { out.probe[name] = 'falha: ' + e.message; }
+    }
+  }
+  res.status(200).json(out);
 };
