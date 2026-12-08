@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
   if ((req.query || {}).probe) {
     const pid = out.partnerId, path = '/api/v2/shop/auth_partner';
     const variants = { 'A_texto_inteiro': pk, 'B_hex_depois_do_shpk': /^shpk[0-9a-f]+$/i.test(pk) && pk.length % 2 === 0 ? Buffer.from(pk.slice(4), 'hex') : null, 'C_sem_prefixo_texto': pk.replace(/^shpk/i, '') };
-    const hosts = [out.host, 'https://partner.test-stable.shopeemobile.com', 'https://openplatform.sandbox.test-stable.shopee.com.br', 'https://openplatform.test-stable.shopee.cn', 'https://partner.shopeemobile.com', 'https://openplatform.shopee.com.br'].filter((h, i, a) => h && a.indexOf(h) === i);
+    const hosts = [out.host, 'https://partner.test-stable.shopeemobile.com', 'https://openplatform.sandbox.test-stable.shopee.sg', 'https://openplatform.test-stable.shopee.cn', 'https://partner.shopeemobile.com', 'https://openplatform.shopee.com.br'].filter((h, i, a) => h && a.indexOf(h) === i);
     out.hostsTestados = {};
     for (const h of hosts) {
       for (const [name, key] of Object.entries({ A: pk, B: variants.B_hex_depois_do_shpk })) {
