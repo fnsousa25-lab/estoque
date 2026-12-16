@@ -533,7 +533,7 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
 #view-garage .garage-primary[hidden] {display:none}
 #garageDialog {width:min(94vw,480px);margin:auto;max-height:90dvh;overflow:auto}
 #garageDialog::backdrop {background:#0f172a70}
-</style></head>
+</style><style>#garProductDialog::backdrop{background:#0f172a70}#garProductDialog .grid{grid-template-columns:1fr 1fr}#garProductDialog .flex-col.sm\:flex-row{flex-direction:row}</style></head>
 <body data-view="inventory" class="bg-[#F4F6F9] text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-[100dvh]">
 
     <!-- ===================================================================
@@ -1697,7 +1697,64 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
         </div>
     </div>
 
-    <div id="productModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-[60] p-4 flex items-center justify-center transition-opacity opacity-0 duration-200">
+    <dialog id="garProductDialog" aria-labelledby="gar_modalTitle" style="width:min(512px,94vw);max-height:90dvh;overflow:auto;margin:auto;padding:0;border:0;border-radius:12px" class="bg-white shadow-2xl"><div class="flex justify-between items-center p-5 border-b border-slate-200 bg-slate-50">
+                <h3 id="gar_modalTitle" class="text-lg font-bold text-slate-900 tracking-tight">Novo Produto</h3>
+                <button onclick="document.getElementById('garProductDialog').close()" class="text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 p-2 rounded-lg"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="gar_productForm" class="p-5 overflow-y-auto no-scrollbar">
+                
+                
+                <div class="space-y-4">
+                    
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nome do Produto *</label>
+                        <input type="text" required id="gar_itemName" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none bg-white text-slate-900 font-medium text-sm" placeholder="Ex: Pizza 90x60"/>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">SKU *</label>
+                        <input type="text" required id="gar_itemSku" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none bg-white text-slate-900 font-medium text-sm" placeholder="Ex: 01"/>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Categoria</label>
+                            <select id="gar_itemCategory" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none bg-white text-slate-800 font-medium text-sm cursor-pointer">
+                                <option value="">Selecione uma categoria...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Quantidade *</label>
+                            <input type="number" required min="0" id="gar_itemQuantity" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none bg-white text-slate-900 font-semibold text-sm tabular-nums"/>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Estoque mínimo deste produto <span class="normal-case tracking-normal font-medium text-slate-400">(opcional)</span></label>
+                        <input type="number" min="0" id="gar_itemMinStock" placeholder="Vazio = usa o geral das Configurações" class="w-full p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-[#4F46E5] outline-none bg-white text-slate-800 font-medium text-sm">
+                        <p class="text-[11px] text-slate-400 mt-1">Quando o estoque chegar neste número, o produto aparece como "baixo" na Garagem.</p>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Foto</label>
+                        <div class="flex flex-col sm:flex-row gap-2 mb-2">
+                            <button type="button" onclick="document.getElementById('gar_itemImageCamera').click()" class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 bg-[#4F46E5] hover:bg-[#4338CA] text-white rounded-lg text-xs font-semibold shadow-sm">
+                                <i data-lucide="camera" class="w-4 h-4"></i> Tirar foto agora
+                            </button>
+                            <button type="button" onclick="document.getElementById('gar_itemImageFile').click()" class="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold">
+                                <i data-lucide="image" class="w-4 h-4"></i> Escolher da galeria
+                            </button>
+                        </div>
+                        <input type="file" id="gar_itemImageCamera" accept="image/*" capture="environment" class="hidden">
+                        <input type="file" id="gar_itemImageFile" accept="image/*" class="hidden w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"/>
+                        
+                    </div>
+                    <div id="gar_imagePreviewContainer" class="hidden mt-3 flex justify-center sm:justify-start">
+                        <img id="gar_imagePreview"  alt="Pré-visualização" class="w-20 h-20 object-cover rounded-lg border border-slate-200 shadow-sm">
+                    </div>
+                </div>
+                <div class="mt-6 flex flex-col sm:flex-row gap-2.5 sm:justify-end pt-4 border-t border-slate-100">
+                    <button type="button" onclick="document.getElementById('garProductDialog').close()" class="w-full sm:w-auto px-4 py-2 text-slate-600 font-semibold hover:bg-slate-100 rounded-lg order-2 sm:order-1 text-sm border border-slate-200">Cancelar</button>
+                    <p role="alert" id="garError" class="text-xs text-rose-600"></p><button type="submit" id="gar_submitBtn" class="w-full sm:w-auto px-5 py-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold rounded-lg order-1 sm:order-2 text-sm">Confirmar Registro</button>
+                </div>
+            </form></dialog>
+<div id="productModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-[60] p-4 flex items-center justify-center transition-opacity opacity-0 duration-200">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] border border-slate-200 transform scale-95 transition-transform duration-200">
             <div class="flex justify-between items-center p-5 border-b border-slate-200 bg-slate-50">
                 <h3 id="modalTitle" class="text-lg font-bold text-slate-900 tracking-tight">Novo Produto</h3>
@@ -3338,12 +3395,84 @@ const garageRef=id=>doc(db,...DATA,'settings',id);
 const garageId=()=> 'garage_'+crypto.randomUUID();
 const garageWritable=k=>isAdmin&&access(k);
 window.garageLoad=()=>{if(!access('garage'))return; if(garageUnsub)garageUnsub(); document.getElementById('garageError').textContent=''; garageUnsub=onSnapshot(query(collection(db,...DATA,'settings'),where('garageType','in',['product','movement'])),snap=>{if(!access('garage'))return;garageRows=[];garageLog=[];snap.forEach(d=>{const x={...d.data(),id:d.id};(x.garageType==='product'?garageRows:garageLog).push(x)});garageRender()},e=>{document.getElementById('garageError').textContent='Não foi possível carregar: '+e.message});};
-window.garageRender=()=>{if(!access('garage'))return;const q=document.getElementById('garageSearch').value.toLowerCase();const rows=garageRows.filter(x=>!x.archived);document.getElementById('garageAdd').hidden=!garageWritable('garageEdit');document.getElementById('garageSummary').textContent=rows.length+' produtos • '+rows.reduce((a,x)=>a+x.quantity,0)+' unidades • '+rows.filter(x=>x.quantity<=x.minimum).length+' com estoque baixo'+(!isAdmin?' • Somente consulta':'');document.getElementById('garageProducts').innerHTML=rows.filter(x=>[x.name,x.sku,x.category].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<article class="border rounded-xl p-3 space-y-2"><div class="flex gap-3 items-center">${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo||'')?`<img class="w-16 h-16 rounded-lg object-cover" src="${x.photo}">`:'<div class="w-16 h-16 bg-slate-100 rounded-lg grid place-items-center text-slate-400">Foto</div>'}<div class="min-w-0"><h4 class="font-bold break-words">${qrEsc(x.name)}</h4><p class="text-xs text-slate-500">${qrEsc(x.sku)} · ${qrEsc(x.category)}</p><p class="font-semibold ${x.quantity<=x.minimum?'text-rose-600':'text-emerald-600'}">${x.quantity} un. · mínimo ${x.minimum}</p></div></div><div class="flex flex-wrap gap-2 text-xs">${garageWritable('garageMove')?`<button data-gmove="${qrEsc(x.id)}" class="border rounded px-3 py-2">Entrada / saída</button>`:''}${garageWritable('garageEdit')?`<button data-gedit="${qrEsc(x.id)}" class="border rounded px-3 py-2">Editar</button><button data-garchive="${qrEsc(x.id)}" class="text-rose-600 px-2">Arquivar</button>`:''}</div></article>`).join('')||(rows.length ? '<p>Sem resultados para esta busca.</p>' : garageWritable('garageEdit') ? '<div><p class="mb-3">Nenhum produto cadastrado.</p><button type="button" class="garage-primary" onclick="window.garageEdit()">Cadastrar primeiro produto</button></div>' : '<p>Garagem vazia. O cadastro está disponível para administradores.</p>');document.getElementById('garageHistory').innerHTML=garageLog.sort((a,b)=>b.at-a.at).slice(0,100).map(x=>`<div class="py-3 flex flex-wrap justify-between gap-2"><span>${qrEsc(x.name)} · ${qrEsc(x.kind)} · ${x.amount} un. · ${qrEsc(x.note||'')}</span><span class="text-slate-500">${qrEsc(x.by)} · ${new Date(x.at).toLocaleString('pt-BR')}</span></div>`).join('')||'<p class="text-slate-500 py-3">Nenhuma movimentação.</p>';};
+window.garageRender=()=>{if(!access('garage'))return;const q=document.getElementById('garageSearch').value.toLowerCase();const rows=garageRows.filter(x=>!x.archived);document.getElementById('garageAdd').hidden=!garageWritable('garageEdit');document.getElementById('garageSummary').textContent=rows.length+' produtos • '+rows.reduce((a,x)=>a+x.quantity,0)+' unidades • '+rows.filter(x=>x.quantity<=(x.minimum??lowStockThreshold)).length+' com estoque baixo'+(!isAdmin?' • Somente consulta':'');document.getElementById('garageProducts').innerHTML=rows.filter(x=>[x.name,x.sku,x.category].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<article class="border rounded-xl p-3 space-y-2"><div class="flex gap-3 items-center">${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo||'')?`<img class="w-16 h-16 rounded-lg object-cover" src="${x.photo}">`:'<div class="w-16 h-16 bg-slate-100 rounded-lg grid place-items-center text-slate-400">Foto</div>'}<div class="min-w-0"><h4 class="font-bold break-words">${qrEsc(x.name)}</h4><p class="text-xs text-slate-500">${qrEsc(x.sku)} · ${qrEsc(x.category)}</p><p class="font-semibold ${x.quantity<=(x.minimum??lowStockThreshold)?'text-rose-600':'text-emerald-600'}">${x.quantity} un. · mínimo ${x.minimum??lowStockThreshold}</p></div></div><div class="flex flex-wrap gap-2 text-xs">${garageWritable('garageMove')?`<button data-gmove="${qrEsc(x.id)}" class="border rounded px-3 py-2">Entrada / saída</button>`:''}${garageWritable('garageEdit')?`<button data-gedit="${qrEsc(x.id)}" class="border rounded px-3 py-2">Editar</button><button data-garchive="${qrEsc(x.id)}" class="text-rose-600 px-2">Arquivar</button>`:''}</div></article>`).join('')||(rows.length ? '<p>Sem resultados para esta busca.</p>' : garageWritable('garageEdit') ? '<div><p class="mb-3">Nenhum produto cadastrado.</p><button type="button" class="garage-primary" onclick="window.garageEdit()">Cadastrar primeiro produto</button></div>' : '<p>Garagem vazia. O cadastro está disponível para administradores.</p>');document.getElementById('garageHistory').innerHTML=garageLog.sort((a,b)=>b.at-a.at).slice(0,100).map(x=>`<div class="py-3 flex flex-wrap justify-between gap-2"><span>${qrEsc(x.name)} · ${qrEsc(x.kind)} · ${x.amount} un. · ${qrEsc(x.note||'')}</span><span class="text-slate-500">${qrEsc(x.by)} · ${new Date(x.at).toLocaleString('pt-BR')}</span></div>`).join('')||'<p class="text-slate-500 py-3">Nenhuma movimentação.</p>';};
 const gInput=(label,id,type='text',value='',extra='')=>`<label class="block text-sm font-medium">${label}<input id="${id}" type="${type}" value="${qrEsc(value)}" ${extra} class="block border rounded-lg p-2 w-full mt-1"></label>`;
 function gDialog(title,fields,save){const d=document.getElementById('garageDialog'),f=document.getElementById('garageForm');document.getElementById('garageDialogTitle').textContent=title;document.getElementById('garageFields').innerHTML=fields;document.getElementById('garageFormError').textContent='';f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;try{await save();d.close()}catch(e){document.getElementById('garageFormError').textContent=e.message}finally{b.disabled=false}};d.showModal()}
 const gv=id=>document.getElementById(id).value;
 async function garagePhoto(file){if(!file)return '';if(!file.type.startsWith('image/'))throw Error('Selecione uma imagem.');const bitmap=await createImageBitmap(file);const c=document.createElement('canvas'),scale=Math.min(1,640/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();return c.toDataURL('image/jpeg',.75)}
-window.garageEdit=id=>{if(!garageWritable('garageEdit'))return;const x=garageRows.find(r=>r.id===id)||{};gDialog(id?'Editar produto':'Novo produto',gInput('Nome','gn','text',x.name||'','required maxlength="120"')+gInput('SKU','gs','text',x.sku||'','maxlength="80"')+gInput('Categoria','gc','text',x.category||'','maxlength="80"')+gInput('Estoque mínimo','gm','number',x.minimum||0,'required min="0" step="1"')+(!id?gInput('Quantidade inicial','gq','number',0,'required min="0" step="1"'):'')+gInput('Foto','gf','file','','accept="image/*"'),async()=>{if(!garageWritable('garageEdit'))throw Error('Sem permissão.');const name=gv('gn').trim(),sku=gv('gs').trim(),category=gv('gc').trim(),minimum=Number(gv('gm')),quantity=id?0:Number(gv('gq'));if(!name||!Number.isSafeInteger(minimum)||minimum<0||!Number.isSafeInteger(quantity)||quantity<0)throw Error('Dados inválidos.');const file=document.getElementById('gf').files[0],photo=file?await garagePhoto(file):null;const ref=garageRef(id||garageId());await runTransaction(db,async t=>{const old=await t.get(ref);if(id&&(!old.exists()||old.data().archived))throw Error('Produto indisponível.');const data={garageType:'product',name,sku,category,minimum,photo:photo??(old.exists()?old.data().photo||'':''),quantity:id?old.data().quantity:quantity,archived:false};t.set(ref,data);if(!id&&quantity)t.set(garageRef(garageId()),{garageType:'movement',name,kind:'Entrada inicial',amount:quantity,at:Date.now(),by:amvCurrent.name,productId:ref.id})})})};
+window.garageEdit = function(id) {
+    if (!garageWritable('garageEdit')) return;
+    const product = garageRows.find(row => row.id === id) || {};
+    const field = key => document.getElementById('gar_' + key);
+    const dialog = document.getElementById('garProductDialog');
+    const form = field('productForm');
+    const error = document.getElementById('garError');
+    form.reset();
+    error.textContent = '';
+    field('modalTitle').textContent = id ? 'Editar Produto' : 'Novo Produto';
+    field('submitBtn').textContent = id ? 'Salvar alterações' : 'Confirmar Registro';
+    field('itemName').value = product.name || '';
+    field('itemSku').value = product.sku || '';
+    field('itemQuantity').value = product.quantity ?? '';
+    field('itemQuantity').readOnly = Boolean(id);
+    field('itemMinStock').value = product.minimum ?? '';
+    const categories = new Set([...systemCategories.map(c => c.name), ...garageRows.map(p => p.category)].filter(Boolean));
+    const select = field('itemCategory');
+    select.replaceChildren(new Option('Selecione uma categoria...', ''));
+    for (const category of [...categories].sort((a,b)=>a.localeCompare(b,'pt-BR'))) {
+        select.add(new Option(category, category));
+    }
+    select.value = product.category || '';
+    let selectedFile = null, previewUrl = '';
+    const showPhoto = url => {
+        field('imagePreviewContainer').classList.toggle('hidden', !url);
+        if (url) field('imagePreview').src = url;
+        else field('imagePreview').removeAttribute('src');
+    };
+    showPhoto(product.photo);
+    for (const key of ['itemImageCamera','itemImageFile']) {
+        field(key).onchange = event => {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            selectedFile = file;
+            previewUrl = URL.createObjectURL(file);
+            showPhoto(previewUrl);
+        };
+    }
+    dialog.onclose = () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };
+    form.onsubmit = async event => {
+        event.preventDefault();
+        const button = field('submitBtn');
+        if (button.disabled) return;
+        const name = field('itemName').value.trim(), sku = field('itemSku').value.trim();
+        const category = select.value, quantity = Number(field('itemQuantity').value);
+        const rawMinimum = field('itemMinStock').value;
+        const minimum = rawMinimum === '' ? null : Number(rawMinimum);
+        if (!name || !sku || !Number.isSafeInteger(quantity) || quantity < 0 ||
+            (minimum !== null && (!Number.isSafeInteger(minimum) || minimum < 0))) {
+            error.textContent = 'Confira nome, SKU e quantidades.';
+            return;
+        }
+        button.disabled = true;
+        try {
+            if (!garageWritable('garageEdit')) throw Error('Sem permissão para cadastrar.');
+            const photo = selectedFile ? await garagePhoto(selectedFile) : null;
+            const ref = garageRef(id || garageId());
+            await runTransaction(db, async transaction => {
+                const old = await transaction.get(ref);
+                if (id && (!old.exists() || old.data().archived)) throw Error('Produto indisponível.');
+                transaction.set(ref, {garageType:'product', name, sku, category, minimum,
+                    photo:photo ?? (old.exists() ? old.data().photo || '' : ''), quantity:id ? old.data().quantity : quantity, archived:false});
+                if (!id && quantity) transaction.set(garageRef(garageId()), {garageType:'movement',
+                    name, kind:'Entrada inicial', amount:quantity, at:Date.now(), by:amvCurrent.name, productId:ref.id});
+            });
+            dialog.close();
+        } catch (err) { error.textContent = err.message; }
+        finally { button.disabled = false; }
+    };
+    dialog.showModal();
+};
 function garageMove(id){if(!garageWritable('garageMove'))return;gDialog('Movimentar estoque','<label class="block text-sm">Tipo<select id="gt" class="border rounded p-2 w-full"><option value="Entrada">Entrada</option><option value="Saída">Saída</option></select></label>'+gInput('Quantidade','gq','number',1,'required min="1" step="1"')+gInput('Observação','go','text','','maxlength="250"'),async()=>{if(!garageWritable('garageMove'))throw Error('Sem permissão.');const amount=Number(gv('gq')),kind=gv('gt'),note=gv('go');if(!Number.isSafeInteger(amount)||amount<1)throw Error('Quantidade inválida.');await runTransaction(db,async t=>{const ref=garageRef(id),snap=await t.get(ref);if(!snap.exists()||snap.data().archived)throw Error('Produto indisponível.');const x=snap.data(),quantity=x.quantity+(kind==='Entrada'?amount:-amount);if(quantity<0)throw Error('Saldo insuficiente.');t.update(ref,{quantity});t.set(garageRef(garageId()),{garageType:'movement',name:x.name,kind,amount,note,at:Date.now(),by:amvCurrent.name,productId:id})})})}
 document.getElementById('garageProducts').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gedit)garageEdit(b.dataset.gedit);if(b.dataset.gmove)garageMove(b.dataset.gmove);if(b.dataset.garchive&&garageWritable('garageEdit')&&confirm('Arquivar este produto? O histórico será mantido.'))try{await updateDoc(garageRef(b.dataset.garchive),{archived:true})}catch(e){document.getElementById('garageError').textContent=e.message}});
 
@@ -3437,6 +3566,7 @@ pageSubtitle.textContent='Consulte os dados disponíveis para o seu perfil.';
                 headerActions.classList.add('hidden');
                 window.renderInboundView();
             } else if (view === 'os') {
+                osFilter = 'abertas';
                 pageTitle.textContent = "Layouts";
                 pageSubtitle.textContent = "Layouts e datas de envio dos pedidos da Shopee e Mercado Livre.";
                 headerActions.classList.add('hidden');
@@ -3895,7 +4025,7 @@ pageSubtitle.textContent='Consulte os dados disponíveis para o seu perfil.';
         }
 
         // ===== O.S. Shopee: layouts por data de envio =====
-        let unsubOs = null, osList = [], osFilter = 'todas', osSearch = '';
+        let unsubOs = null, osList = [], osFilter = 'abertas', osSearch = '';
         const osCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'os_shopee');
         const osDocRef = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'os_shopee', String(id));
         const OS_DAY = 86400000;
@@ -4024,8 +4154,8 @@ const designer=!osAllowed('sent');
 const canPrint=osAllowed('print');
 const stages={todas:o=>true,abertas:o=>o.status!=='concluida',layout:o=>o.status!=='concluida'&&osPending(o)>0,imprimir:o=>o.status!=='concluida'&&!osPending(o)&&!o.printedAt,impresso:o=>o.status!=='concluida'&&!!o.printedAt,concluidas:o=>o.status==='concluida'};
  const labels={todas:'Todas',abertas:'Em aberto',layout:'Aguardando layout',imprimir:'Prontos para imprimir',impresso:'Impressas',concluidas:'Enviadas'};
- const filters=['todas','concluidas'].filter(k=>!designer||k!=='concluidas').map(k=>[k,labels[k],osList.filter(stages[k]).length]);
- if(!filters.some(x=>x[0]===osFilter))osFilter='todas';
+ const filters=['abertas','concluidas','todas'].filter(k=>!designer||k!=='concluidas').map(k=>[k,labels[k],osList.filter(stages[k]).length]);
+ if(!filters.some(x=>x[0]===osFilter))osFilter='abertas';
 
 
             const fb = document.getElementById('osFilters');
