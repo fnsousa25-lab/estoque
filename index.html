@@ -1069,8 +1069,13 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
                          VIEW: ENTRADAS E REPOSIÇÃO
                          =================================================== -->
                     <div id="view-garage" class="hidden space-y-4">
-<div class="bg-white rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-bold text-lg">Produtos da garagem</h3><p class="text-sm text-slate-500" id="garageSummary"></p></div><button id="garageAdd" type="button" hidden onclick="window.garageEdit()" class="garage-primary text-white rounded-lg px-4 py-2 text-sm font-semibold">+ Novo produto</button></div><div class="flex flex-wrap gap-2 mt-4"><input id="garageSearch" oninput="garageRender()" placeholder="Buscar nome, SKU ou categoria" class="border rounded-lg p-2 flex-1 min-w-[180px]"><button onclick="garageLoad()" class="border rounded-lg px-3">Atualizar</button></div><p id="garageError" class="text-sm text-rose-600 mt-2" role="alert"></p><div id="garageProducts" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-4"></div></div>
-<div class="bg-white rounded-xl border border-slate-200 p-4"><h3 class="font-bold">Histórico de movimentações</h3><div id="garageHistory" class="divide-y mt-3 text-sm"></div></div>
+ <div id="garageStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+ <div class="bg-white rounded-xl border border-slate-200 p-4">
+  <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-bold text-lg">Produtos da garagem</h3><button id="garageAdd" type="button" hidden onclick="window.garageEdit()" class="garage-primary">+ Novo produto</button></div>
+  <div class="flex flex-wrap gap-2 mt-4"><input id="garageSearch" oninput="garageRender()" aria-label="Buscar produto da garagem" placeholder="Buscar nome, SKU ou categoria" class="border rounded-lg p-2 flex-1"><select id="garageStatus" onchange="garageRender()" aria-label="Situação do estoque" class="border rounded-lg p-2"><option value="">Todos os status</option><option>Em estoque</option><option>Estoque baixo</option><option>Esgotado</option></select><button onclick="garageLoad()" class="border rounded-lg px-3">Atualizar</button></div>
+  <p id="garageError" role="alert" class="text-rose-600 text-sm"></p><div id="garageProducts" class="mt-4 overflow-x-auto"></div>
+ </div>
+ <details class="bg-white rounded-xl border border-slate-200 p-4"><summary class="font-semibold cursor-pointer">Histórico de movimentações</summary><div id="garageHistory" class="divide-y mt-3 text-sm"></div></details>
 <dialog id="garageDialog" class="rounded-xl p-5 w-[min(94vw,480px)] shadow-xl"><form id="garageForm" class="space-y-3"><h3 id="garageDialogTitle" class="font-bold text-lg"></h3><div id="garageFields" class="space-y-3"></div><p id="garageFormError" class="text-rose-600 text-sm" role="alert"></p><div class="flex justify-end gap-2"><button type="button" onclick="document.getElementById('garageDialog').close()" class="border rounded-lg px-4 py-2">Cancelar</button><button class="garage-primary text-white rounded-lg px-4 py-2" type="submit">Salvar</button></div></form></dialog></div>
 <div id="view-inbound" class="hidden space-y-5">
                         <div data-access-key="restock" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm">
@@ -2269,9 +2274,12 @@ function groupMarkup(){
  return accessGroups.map(([title,rows],i)=>`<details ${i===0?'open':''} style="border:1px solid #dfe5ef;border-radius:12px;margin:9px 0;padding:0 13px"><summary style="cursor:pointer;padding:13px 0;font-weight:650">${title}<small style="float:right;color:#5049bc;font-weight:600" data-count="${i}"></small></summary>${rows.map(([key,label,desc])=>`<label class="acRow"><input type="checkbox" data-key="${key}"><span>${label}<small>${desc}</small></span></label>`).join('')}</details>`).join('');
 }
 
+function protectedMaster(user) {
+    return user?.role === 'admin' && ['fernando','ricardo'].includes(nameKey(user.name));
+}
 function editAccess(u,self,commit,demo=false){
  if(document.getElementById('accessEditor')||document.getElementById('roleEditor'))return;
- const selected=effectiveRole(u),locked=self||u.role==='admin';
+ const selected=effectiveRole(u),locked=protectedMaster(u);
  const d=document.createElement('dialog');
  d.id='accessEditor';d.setAttribute('aria-labelledby','accessHeading');
  d.innerHTML=`<style>
@@ -2293,7 +2301,7 @@ function editAccess(u,self,commit,demo=false){
  #accessEditor .acBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
  #accessEditor [data-hint]{background:#f1f4ff;color:#394383;padding:10px 12px;border-radius:9px;margin:12px 0;font-size:12px}
  </style><header><div style="flex:1"><small>${demo?'PRÉVIA · ':''}CONFIGURAÇÕES / USUÁRIOS</small><h2 id="accessHeading">Cargo e permissões</h2></div><button aria-label="Fechar" data-close>✕</button></header>
- <section><div class="acBar"><div><strong data-name></strong><small>Permissões individuais</small></div><select aria-label="Cargo">${roleOptions(selected,u.role==='admin')}</select></div>
+ <section><div class="acBar"><div><strong data-name></strong><small>Permissões individuais</small></div><select aria-label="Cargo">${roleOptions(selected,true)}</select></div>
  <div data-hint></div><div class="acBar"><strong>Acessos por módulo</strong><button data-reset>Restaurar padrão do cargo</button></div>
  ${groupMarkup()}
  <small style="margin:12px 0">Alguns módulos compartilham dados para gerar gráficos e buscar produtos. O relatório de produção exige acesso a Layouts. Excluir pedidos, desfazer impressões, reabrir envios e gerenciar usuários são ações exclusivas da administração.</small>
@@ -2312,7 +2320,7 @@ function editAccess(u,self,commit,demo=false){
   }
   accessGroups.forEach(([,rows],i)=>{q('[data-count="'+i+'"]').textContent=rows.filter(([k])=>enabled(draft,k)).length+' de '+rows.length});
   q('[data-reset]').disabled=locked||admin;
-  q('[data-hint]').textContent=admin?'O Administrador Master tem acesso a todas as funções.':'As exceções valem só para '+u.name+'. As permissões restantes acompanham o padrão do cargo.';
+  q('[data-hint]').textContent=locked?'Cadastro de administrador protegido.':admin?'O Administrador Master tem acesso a todas as funções.':'As exceções valem só para '+u.name+'. As permissões restantes acompanham o padrão do cargo.';
   save.disabled=locked||busy;
  }
  role.onchange=q('[data-reset]').onclick=()=>{draft=defaultsFor(role.value);draw()};
@@ -2324,7 +2332,8 @@ function editAccess(u,self,commit,demo=false){
   if(locked||busy)return;
   const next=role.value,permissions=Object.fromEntries(inputs.map(el=>[el.dataset.key,el.checked]));
   if(!['stock','view','requests','inbound','dashboard','history','analysis','production','garage'].some(k=>permissions[k])&&!confirm('Esta pessoa ficará sem acesso aos módulos. Salvar mesmo assim?'))return;
-  if(!validTestRole(next))return;
+  if(next!=='admin'&&!validTestRole(next))return;
+  if(next!==u.role&&(next==='admin'||u.role==='admin')&&!confirm('Alterar o acesso de administrador de '+u.name+' na conta compartilhada com o EstoqueAmais?'))return;
   busy=true;draw();role.disabled=true;inputs.forEach(el=>el.disabled=true);q('[data-reset]').disabled=true;
   try{await commit(next,permissions);d.close()}
   catch(e){busy=false;role.disabled=locked;draw();q('[role=alert]').textContent=e.message||'Não foi possível salvar.'}
@@ -2396,14 +2405,17 @@ window.configureAccess=function(uid){
  if(!user)return;
  const templateVersion=JSON.stringify(customRoles);
  editAccess(user,isMe(uid),async(role,permissions)=>{
-   if(!requireAdmin()||isMe(uid)||user.role==='admin'||!validTestRole(role))throw Error('Acesso negado.');
+   if(!requireAdmin()||protectedMaster(user)||(role!=='admin'&&!validTestRole(role)))throw Error('Acesso negado.');
    const assignment=makeAssignment(role,permissions);
    await runTransaction(db,async tx=>{
      const ref=memberDoc(uid),snap=await tx.get(ref),fresh=snap.data();
      const rolesSnap=await tx.get(shopeeRolesRef());
      if(JSON.stringify(cleanRoles(rolesSnap.data()?.roles))!==templateVersion)throw Error('Os cargos mudaram. Feche e abra o editor novamente.');
-     if(!fresh?.active||fresh.role!==user.role||JSON.stringify(fresh.estoqueShopeeAccess||null)!==JSON.stringify(user.estoqueShopeeAccess||null)||JSON.stringify(rightsFor(fresh))!==JSON.stringify(rightsFor(user)))throw Error('O cadastro mudou. Feche e abra novamente para conferir.');
-     tx.update(ref,{estoqueShopeeAccess:assignment});
+     if(protectedMaster(fresh)||!fresh?.active||fresh.role!==user.role||JSON.stringify(fresh.estoqueShopeeAccess||null)!==JSON.stringify(user.estoqueShopeeAccess||null)||JSON.stringify(rightsFor(fresh))!==JSON.stringify(rightsFor(user)))throw Error('O cadastro mudou. Feche e abra novamente para conferir.');
+     const update={estoqueShopeeAccess:assignment};
+     if(role==='admin')update.role='admin';
+     else if(fresh.role==='admin')update.role=ROLES.includes(role)?role:'colab';
+     tx.update(ref,update);
    });
  });
 };
@@ -2622,7 +2634,7 @@ window.manageCustomRole=function(id){
                         <div class="text-[11px] font-semibold text-amber-700">Aguardando liberação · pediu acesso como ${roleLabel(roleOf(u))}</div>
                     </div>
                     <button onclick="window.approveUser('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">Liberar</button>
-                    <button onclick="window.deleteUser('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 rounded-lg">Recusar</button>
+                    <button ${protectedMaster(u)?'disabled title="Cadastro protegido"':''} onclick="window.deleteUser('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 rounded-lg">Recusar</button>
                 </div>`).join('');
             const activeHtml = [...active].sort((x, y) => String(x.name).localeCompare(String(y.name))).map(u => `
                 <div class="flex flex-wrap items-center gap-2 px-3.5 py-2.5 bg-white">
@@ -2631,11 +2643,11 @@ window.manageCustomRole=function(id){
                         <div class="text-sm font-bold text-slate-900 truncate">${esc(u.name)}${amvCurrent && u.uid === amvCurrent.uid ? ' <span class="text-[10px] font-semibold text-slate-400">(você)</span>' : ''}</div>
                         <div class="text-[11px] font-semibold ${roleOf(u) === 'admin' ? 'text-indigo-600' : roleOf(u) === 'impressor' ? 'text-sky-600' : roleOf(u) === 'impressao' ? 'text-emerald-700' : 'text-slate-500'}">${esc(roleLabel(effectiveRole(u)))}</div>
                     </div>
-                    <button onclick="window.openUserPwdModal('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg">Trocar senha</button>
+                    <button ${protectedMaster(u)?'disabled title="Cadastro protegido"':''} onclick="window.openUserPwdModal('${esc(u.uid)}')" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg">Trocar senha</button>
 <button onclick="window.configureAccess('${esc(u.uid)}')" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-lg">Cargo e permissões</button>
 
 
-                    <button onclick="window.deleteUser('${esc(u.uid)}')" class="p-1.5 text-rose-500 hover:text-white hover:bg-rose-600 rounded-lg bg-rose-50/50 border border-rose-200" title="Excluir usuário"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <button ${protectedMaster(u)?'disabled title="Cadastro protegido"':''} onclick="window.deleteUser('${esc(u.uid)}')" class="p-1.5 text-rose-500 hover:text-white hover:bg-rose-600 rounded-lg bg-rose-50/50 border border-rose-200" title="Excluir usuário"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>`).join('');
             // Quem ainda está só na lista antiga (não entrou desde a troca para o login seguro)
             const waiting = legacyList.filter(l => !usersList.some(u => u.nameKey === l.nameKey));
@@ -2686,6 +2698,7 @@ window.manageCustomRole=function(id){
         let pwdEditId = null;
         window.openUserPwdModal = function(uid) {
             const u = usersList.find(x => x.uid === uid); if (!u) return;
+            if (protectedMaster(u)) {showCustomAlert('Cadastro de administrador protegido.', 'Acesso', 'info');return;}
             pwdEditId = uid;
             document.getElementById('userPwdModalName').textContent = u.name;
             document.getElementById('userPwdModalInput').value = '';
@@ -2696,6 +2709,7 @@ window.manageCustomRole=function(id){
         window.saveUserPassword = async function() {
             if (!requireAdmin()) return;
             const u = usersList.find(x => x.uid === pwdEditId); if (!u) return;
+            if (protectedMaster(u)) {showCustomAlert('Cadastro de administrador protegido.', 'Acesso', 'info');return;}
             const pwd = document.getElementById('userPwdModalInput').value;
             if (pwd.length < 4) { showCustomAlert('A senha precisa ter pelo menos 4 caracteres.', 'Atenção', 'warning'); return; }
             try {
@@ -2733,6 +2747,7 @@ window.manageCustomRole=function(id){
         window.deleteUser = async function(uid) {
             if (!requireAdmin()) return;
             const u = usersList.find(x => x.uid === uid); if (!u) return;
+            if (protectedMaster(u)) {showCustomAlert('Cadastro de administrador protegido.', 'Acesso', 'info');return;}
             if (isMe(uid)) { showCustomAlert('Você não pode excluir o próprio usuário enquanto está logado com ele.', 'Atenção', 'warning'); return; }
             const pend = u.active !== true;
             if (await showCustomConfirm((pend ? 'Recusar o pedido de acesso de <b>' : 'Excluir o usuário <b>') + esc(u.name) + '</b>?' + (pend ? '' : ' Ele perde o acesso na hora.'), pend ? 'Recusar acesso' : 'Excluir usuário', 'danger', pend ? 'Sim, recusar' : 'Sim, excluir')) {
@@ -3436,7 +3451,41 @@ const garageRef=id=>doc(db,...DATA,'settings',id);
 const garageId=()=> 'garage_'+crypto.randomUUID();
 const garageWritable=k=>isAdmin&&access(k);
 window.garageLoad=()=>{if(!access('garage'))return; if(garageUnsub)garageUnsub(); document.getElementById('garageError').textContent=''; garageUnsub=onSnapshot(query(collection(db,...DATA,'settings'),where('garageType','in',['product','movement'])),snap=>{if(!access('garage'))return;garageRows=[];garageLog=[];snap.forEach(d=>{const x={...d.data(),id:d.id};(x.garageType==='product'?garageRows:garageLog).push(x)});garageRender()},e=>{document.getElementById('garageError').textContent='Não foi possível carregar: '+e.message});};
-window.garageRender=()=>{if(!access('garage'))return;const q=document.getElementById('garageSearch').value.toLowerCase();const rows=garageRows.filter(x=>!x.archived);document.getElementById('garageAdd').hidden=!garageWritable('garageEdit');document.getElementById('garageSummary').textContent=rows.length+' produtos • '+rows.reduce((a,x)=>a+x.quantity,0)+' unidades • '+rows.filter(x=>x.quantity<=(x.minimum??lowStockThreshold)).length+' com estoque baixo'+(!isAdmin?' • Somente consulta':'');document.getElementById('garageProducts').innerHTML=rows.filter(x=>[x.name,x.sku,x.category].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<article class="border rounded-xl p-3 space-y-2"><div class="flex gap-3 items-center">${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo||'')?`<img class="w-16 h-16 rounded-lg object-cover" src="${x.photo}">`:'<div class="w-16 h-16 bg-slate-100 rounded-lg grid place-items-center text-slate-400">Foto</div>'}<div class="min-w-0"><h4 class="font-bold break-words">${qrEsc(x.name)}</h4><p class="text-xs text-slate-500">${qrEsc(x.sku)} · ${qrEsc(x.category)}</p><p class="font-semibold ${x.quantity<=(x.minimum??lowStockThreshold)?'text-rose-600':'text-emerald-600'}">${x.quantity} un. · mínimo ${x.minimum??lowStockThreshold}</p></div></div><div class="flex flex-wrap gap-2 text-xs">${garageWritable('garageMove')?`<button data-gmove="${qrEsc(x.id)}" class="border rounded px-3 py-2">Entrada / saída</button>`:''}${garageWritable('garageEdit')?`<button data-gedit="${qrEsc(x.id)}" class="border rounded px-3 py-2">Editar</button><button data-garchive="${qrEsc(x.id)}" class="text-rose-600 px-2">Arquivar</button>`:''}</div></article>`).join('')||(rows.length ? '<p>Sem resultados para esta busca.</p>' : garageWritable('garageEdit') ? '<div><p class="mb-3">Nenhum produto cadastrado.</p><button type="button" class="garage-primary" onclick="window.garageEdit()">Cadastrar primeiro produto</button></div>' : '<p>Garagem vazia. O cadastro está disponível para administradores.</p>');document.getElementById('garageHistory').innerHTML=garageLog.sort((a,b)=>b.at-a.at).slice(0,100).map(x=>`<div class="py-3 flex flex-wrap justify-between gap-2"><span>${qrEsc(x.name)} · ${qrEsc(x.kind)} · ${x.amount} un. · ${qrEsc(x.note||'')}</span><span class="text-slate-500">${qrEsc(x.by)} · ${new Date(x.at).toLocaleString('pt-BR')}</span></div>`).join('')||'<p class="text-slate-500 py-3">Nenhuma movimentação.</p>';};
+function garageStatusOf(product) {
+    if (product.quantity === 0) return 'Esgotado';
+    return product.quantity <= (product.minimum ?? lowStockThreshold) ? 'Estoque baixo' : 'Em estoque';
+}
+window.garageRender = () => {
+    if (!access('garage')) return;
+    const products = garageRows.filter(p => !p.archived);
+    const search = nameKey(document.getElementById('garageSearch').value);
+    const status = document.getElementById('garageStatus').value;
+    const counts = [
+        ['Produtos', products.length],
+        ['Unidades', products.reduce((total,p) => total+p.quantity,0)],
+        ['Estoque baixo', products.filter(p => garageStatusOf(p)==='Estoque baixo').length],
+        ['Esgotados', products.filter(p => garageStatusOf(p)==='Esgotado').length]
+    ];
+    document.getElementById('garageStats').innerHTML = counts.map(([label,value]) =>
+        `<div class="bg-white rounded-xl border border-slate-200 p-4"><p class="text-xs uppercase font-semibold text-slate-500">${label}</p><b class="text-2xl">${value}</b></div>`).join('');
+    document.getElementById('garageAdd').hidden = !garageWritable('garageEdit');
+    const visible = products.filter(p => (!status || garageStatusOf(p)===status) &&
+        nameKey([p.name,p.sku,p.category].join(' ')).includes(search)).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+    function row(p) {
+        const state=garageStatusOf(p), id=qrEsc(p.id);
+        const color=state==='Esgotado'?'#be123c':state==='Estoque baixo'?'#92400e':'#047857';
+        const photo=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.photo||'')
+            ? `<img src="${p.photo}" alt="" class="w-12 h-12 rounded-lg object-cover">`
+            : '<span class="w-12 h-12 rounded-lg bg-slate-100 grid place-items-center text-xs">Foto</span>';
+        const actions=[];
+        if(garageWritable('garageMove'))actions.push(`<button class="border rounded px-2 py-1" data-gmove="${id}">Entrada / saída</button>`);
+        if(garageWritable('garageEdit'))actions.push(`<button class="border rounded px-2 py-1" data-gedit="${id}">Editar</button><button class="text-rose-600" data-garchive="${id}">Arquivar</button>`);
+        return `<tr class="border-t border-slate-100"><td class="p-3"><div class="flex items-center gap-3">${photo}<div><b>${qrEsc(p.name)}</b><small class="block text-slate-500">SKU ${qrEsc(p.sku)}</small></div></div></td><td class="p-3">${qrEsc(p.category||'—')}</td><td class="p-3 font-bold">${p.quantity} un.<small class="block text-slate-500">Mín. ${p.minimum??lowStockThreshold}</small></td><td class="p-3 whitespace-nowrap"><span class="rounded-full border px-2 py-1 text-xs font-semibold" style="color:${color}">● ${state}</span></td><td class="p-3"><div class="flex items-center gap-2 text-xs">${actions.join('')}</div></td></tr>`;
+    }
+    const box=document.getElementById('garageProducts');
+    box.innerHTML=visible.length ? '<table class="w-full text-left text-sm"><thead class="bg-slate-50 text-slate-500"><tr>'+['Produto','Categoria','Saldo','Situação','Ações'].map(t=>'<th class="p-3">'+t+'</th>').join('')+'</tr></thead><tbody>'+visible.map(row).join('')+'</tbody></table>'
+        : products.length ? '<p>Nenhum produto corresponde aos filtros.</p>' : garageWritable('garageEdit') ? '<button class="garage-primary" onclick="window.garageEdit()">Cadastrar primeiro produto</button>' : '<p>Garagem vazia.</p>';
+    document.getElementById('garageHistory').innerHTML=garageLog.sort((a,b)=>b.at-a.at).slice(0,100).map(x=>`<div class="py-3 flex flex-wrap justify-between gap-2"><span>${qrEsc(x.name)} · ${qrEsc(x.kind)} · ${x.amount} un. · ${qrEsc(x.note||'')}</span><span class="text-slate-500">${qrEsc(x.by)} · ${new Date(x.at).toLocaleString('pt-BR')}</span></div>`).join('')||'<p class="text-slate-500 py-3">Nenhuma movimentação.</p>';};
 const gInput=(label,id,type='text',value='',extra='')=>`<label class="block text-sm font-medium">${label}<input id="${id}" type="${type}" value="${qrEsc(value)}" ${extra} class="block border rounded-lg p-2 w-full mt-1"></label>`;
 function gDialog(title,fields,save){const d=document.getElementById('garageDialog'),f=document.getElementById('garageForm');document.getElementById('garageDialogTitle').textContent=title;document.getElementById('garageFields').innerHTML=fields;document.getElementById('garageFormError').textContent='';f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;try{await save();d.close()}catch(e){document.getElementById('garageFormError').textContent=e.message}finally{b.disabled=false}};d.showModal()}
 const gv=id=>document.getElementById(id).value;
@@ -3595,7 +3644,7 @@ if(!canSee(view))return;
                 headerActions.classList.remove('hidden');
                 updateApp();
             } else if (view === 'garage') {
- pageTitle.textContent='Estoque Garagem'; pageSubtitle.textContent='Controle independente de produtos e movimentações.'; headerActions.classList.add('hidden'); window.garageLoad();
+ pageTitle.textContent='Estoque Garagem'; pageSubtitle.textContent='Consulte os produtos e saldos da garagem.'; headerActions.classList.add('hidden'); window.garageLoad();
  } else if (view === 'history') {
 pageTitle.textContent=access('dashboard')?'Dashboard de Movimentações':access('analysis')||access('production')?'Relatórios':'Histórico de saídas';
 pageSubtitle.textContent='Consulte os dados disponíveis para o seu perfil.';
