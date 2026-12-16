@@ -3,17 +3,80 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /artifacts/{appId}/public/data {
 
-      // Só quem está autenticado (login anônimo do app) lê ou escreve
+      // ===== Quem é quem =====
+      // Cada pessoa entra com a própria conta (Firebase Authentication, e-mail/senha).
+      // Só tem acesso aos dados quem tem um perfil ATIVO em "members".
+      function memberPath(uid) { return /databases/$(database)/documents/artifacts/$(appId)/public/data/members/$(uid); }
+      function ownerPath() { return /databases/$(database)/documents/artifacts/$(appId)/public/data/meta/owner; }
+      function signedIn() { return request.auth != null; }
+      function withPassword() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'password'; }
+      function isMember() {
+        return signedIn() && exists(memberPath(request.auth.uid))
+          && get(memberPath(request.auth.uid)).data.active == true;
+      }
+      function isAdmin() { return isMember() && get(memberPath(request.auth.uid)).data.role == 'admin'; }
+      function validRole(r) { return r in ['admin', 'colab', 'impressor', 'impressao']; }   // colab=Produção, impressor=Arte-final, impressao=Impressor
+
+      // ===== Dados do sistema =====
       match /inventory/{id} {
-        allow read: if request.auth != null;
-        allow create, update: if request.auth != null
+        allow read, delete: if isMember();
+        allow create, update: if isMember()
           && request.resource.data.quantity is number
           && request.resource.data.quantity >= 0;
-        allow delete: if request.auth != null;
+      }
+      match /settings/{id} {
+        allow read: if isMember();
+        allow write: if isAdmin();
+      }
+      match /categories/{id} {
+        allow read: if isMember();
+        allow write: if isAdmin();
       }
       match /{col}/{id} {
-        allow read, write: if request.auth != null
-          && col in ['sales', 'inbound', 'pedidos', 'trash', 'categories', 'settings', 'users'];
+        allow read, write: if isMember()
+          && col in ['sales', 'inbound', 'pedidos', 'trash', 'os_shopee'];
+      }
+
+      // ===== Usuários =====
+      // Perfil de cada pessoa (o id do documento é o id da conta no Firebase)
+      match /members/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || isMember());
+        allow list: if isAdmin();
+        allow create: if isAdmin()
+          // primeiro acesso no login novo: a própria pessoa cria o perfil, mas ele nasce BLOQUEADO
+          // (um administrador precisa liberar)...
+          || (withPassword() && request.auth.uid == uid
+              && request.resource.data.uid == uid
+              && validRole(request.resource.data.role)
+              && (request.resource.data.active == false
+                  // ...menos o primeiro administrador do sistema, que é registrado em meta/owner (uma vez só)
+                  || (request.resource.data.active == true
+                      && request.resource.data.role == 'admin'
+                      && !exists(ownerPath())
+                      && getAfter(ownerPath()).data.uid == uid)));
+        allow update, delete: if isAdmin();
+      }
+      // Nome de login -> conta. Precisa ser lido antes de entrar (só um por vez, sem listar).
+      match /logins/{slug} {
+        allow get: if true;
+        allow list: if isAdmin();
+        allow create: if isAdmin()
+          || (withPassword() && request.resource.data.uid == request.auth.uid);
+        allow update, delete: if isAdmin();
+      }
+      // Marca de quem foi o primeiro administrador (criada uma vez, nunca alterada)
+      match /meta/{id} {
+        allow get: if true;
+        allow create: if id == 'owner' && withPassword()
+          && request.resource.data.uid == request.auth.uid
+          && getAfter(memberPath(request.auth.uid)).data.role == 'admin'
+          && getAfter(memberPath(request.auth.uid)).data.active == true;
+      }
+      // Lista do login antigo (senhas em hash): só leitura para conferir a senha no primeiro acesso.
+      // Um administrador apaga quando todos tiverem passado para o login novo.
+      match /users/{id} {
+        allow read: if signedIn();
+        allow delete: if isAdmin();
       }
     }
     // Todo o resto fica bloqueado

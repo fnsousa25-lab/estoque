@@ -1,0 +1,7 @@
+.claude/
+Thumbs.db
+desktop.ini
+
+# Cópias antigas: ficam só no computador (no GitHub a Vercel publicaria no site)
+backup/
+backsite/
