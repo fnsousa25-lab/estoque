@@ -522,6 +522,17 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
 #noModules{padding:32px;border-radius:16px;background:white;text-align:center;color:#475569}
 .accessDownload{font-size:12px;font-weight:600;background:white;border:1px solid #cbd5e1;padding:7px 12px;border-radius:8px;color:#334155}
 #view-history > .accessDownload{margin:8px 0}
+</style><style>
+#view-garage .garage-primary {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:40px; padding:8px 16px; border:1px solid #4338ca;
+  border-radius:8px; background:#4f46e5; color:#fff; font-weight:650;
+}
+#view-garage .garage-primary:hover {background:#4338ca}
+#view-garage .garage-primary:focus-visible {outline:3px solid #a5b4fc;outline-offset:2px}
+#view-garage .garage-primary[hidden] {display:none}
+#garageDialog {width:min(94vw,480px);margin:auto;max-height:90dvh;overflow:auto}
+#garageDialog::backdrop {background:#0f172a70}
 </style></head>
 <body data-view="inventory" class="bg-[#F4F6F9] text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900 min-h-[100dvh]">
 
@@ -652,7 +663,7 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
                         <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                         <span class="nav-txt">Estoque</span>
                     </a>
-<a href="#" onclick="event.preventDefault(); switchView('garage')" id="nav-garage" class="hidden items-center gap-2 px-3 py-2 text-sm whitespace-nowrap"><i data-lucide="warehouse" class="w-4 h-4"></i><span>Garagem</span></a>
+
                     <a href="#" onclick="event.preventDefault(); switchView('pedidos')" id="nav-pedidos" title="Solicitação de material" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
                         <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                         <span class="nav-txt">Solicitações</span>
@@ -667,7 +678,8 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
                         <i data-lucide="package-plus" class="w-4 h-4"></i>
                         <span class="nav-txt">Reposição</span>
                     </a>
-                    <a href="#" onclick="event.preventDefault(); switchView('history')" id="nav-history" title="Dashboard" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
+                    <a href="#" onclick="event.preventDefault(); switchView('garage')" id="nav-garage" class="hidden items-center gap-2 px-3 py-2 text-sm whitespace-nowrap"><i data-lucide="warehouse" class="w-4 h-4"></i><span>Garagem</span></a>
+<a href="#" onclick="event.preventDefault(); switchView('history')" id="nav-history" title="Dashboard" class="h-full inline-flex items-center gap-1.5 px-2.5 lg:px-3 text-xs lg:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap">
                         <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                         <span class="nav-txt">Dashboard</span>
                     </a>
@@ -745,7 +757,7 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
                 <a href="#" onclick="event.preventDefault(); switchView('ecommerce')" id="m-nav-ecommerce" class="flex items-center gap-3 bg-indigo-50 text-indigo-700 px-3.5 py-2.5 rounded-lg font-semibold text-sm">
                     <i data-lucide="shopping-bag" class="w-4 h-4"></i> Estoque
                 </a>
-<a href="#" onclick="event.preventDefault(); switchView('garage')" id="m-nav-garage" class="hidden items-center gap-2 px-3 py-2 text-sm whitespace-nowrap"><i data-lucide="warehouse" class="w-4 h-4"></i><span>Garagem</span></a>
+
                 <a href="#" onclick="event.preventDefault(); switchView('pedidos')" id="m-nav-pedidos" class="flex items-center justify-between text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
                     <div class="flex items-center gap-3"><i data-lucide="clipboard-list" class="w-4 h-4"></i> Solicitação de material</div>
                     <span id="m-badgePedidos" class="hidden bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
@@ -757,7 +769,8 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
                 <a href="#" onclick="event.preventDefault(); switchView('inbound')" id="m-nav-inbound" class="flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
                     <i data-lucide="package-plus" class="w-4 h-4"></i> Reposição
                 </a>
-                <a href="#" onclick="event.preventDefault(); switchView('history')" id="m-nav-history" class="flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
+                <a href="#" onclick="event.preventDefault(); switchView('garage')" id="m-nav-garage" class="hidden items-center gap-2 px-3 py-2 text-sm whitespace-nowrap"><i data-lucide="warehouse" class="w-4 h-4"></i><span>Garagem</span></a>
+<a href="#" onclick="event.preventDefault(); switchView('history')" id="m-nav-history" class="flex items-center gap-3 text-slate-600 hover:bg-slate-50 px-3.5 py-2.5 rounded-lg font-medium text-sm">
                     <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Dashboard
                 </a>
 
@@ -1051,9 +1064,9 @@ body[data-view="none"] [id^="view-"],body[data-view="none"] #headerActions{displ
                          VIEW: ENTRADAS E REPOSIÇÃO
                          =================================================== -->
                     <div id="view-garage" class="hidden space-y-4">
-<div class="bg-white rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-bold text-lg">Produtos da garagem</h3><p class="text-sm text-slate-500" id="garageSummary"></p></div><button id="garageAdd" onclick="garageEdit()" class="bg-indigo-600 text-white rounded-lg px-4 py-2 text-sm font-semibold">+ Novo produto</button></div><div class="flex flex-wrap gap-2 mt-4"><input id="garageSearch" oninput="garageRender()" placeholder="Buscar nome, SKU ou categoria" class="border rounded-lg p-2 flex-1 min-w-[180px]"><button onclick="garageLoad()" class="border rounded-lg px-3">Atualizar</button></div><p id="garageError" class="text-sm text-rose-600 mt-2" role="alert"></p><div id="garageProducts" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-4"></div></div>
+<div class="bg-white rounded-xl border border-slate-200 p-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-bold text-lg">Produtos da garagem</h3><p class="text-sm text-slate-500" id="garageSummary"></p></div><button id="garageAdd" type="button" hidden onclick="window.garageEdit()" class="garage-primary text-white rounded-lg px-4 py-2 text-sm font-semibold">+ Novo produto</button></div><div class="flex flex-wrap gap-2 mt-4"><input id="garageSearch" oninput="garageRender()" placeholder="Buscar nome, SKU ou categoria" class="border rounded-lg p-2 flex-1 min-w-[180px]"><button onclick="garageLoad()" class="border rounded-lg px-3">Atualizar</button></div><p id="garageError" class="text-sm text-rose-600 mt-2" role="alert"></p><div id="garageProducts" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-4"></div></div>
 <div class="bg-white rounded-xl border border-slate-200 p-4"><h3 class="font-bold">Histórico de movimentações</h3><div id="garageHistory" class="divide-y mt-3 text-sm"></div></div>
-<dialog id="garageDialog" class="rounded-xl p-5 w-[min(94vw,480px)] shadow-xl"><form id="garageForm" class="space-y-3"><h3 id="garageDialogTitle" class="font-bold text-lg"></h3><div id="garageFields" class="space-y-3"></div><p id="garageFormError" class="text-rose-600 text-sm" role="alert"></p><div class="flex justify-end gap-2"><button type="button" onclick="document.getElementById('garageDialog').close()" class="border rounded-lg px-4 py-2">Cancelar</button><button class="bg-indigo-600 text-white rounded-lg px-4 py-2" type="submit">Salvar</button></div></form></dialog></div>
+<dialog id="garageDialog" class="rounded-xl p-5 w-[min(94vw,480px)] shadow-xl"><form id="garageForm" class="space-y-3"><h3 id="garageDialogTitle" class="font-bold text-lg"></h3><div id="garageFields" class="space-y-3"></div><p id="garageFormError" class="text-rose-600 text-sm" role="alert"></p><div class="flex justify-end gap-2"><button type="button" onclick="document.getElementById('garageDialog').close()" class="border rounded-lg px-4 py-2">Cancelar</button><button class="garage-primary text-white rounded-lg px-4 py-2" type="submit">Salvar</button></div></form></dialog></div>
 <div id="view-inbound" class="hidden space-y-5">
                         <div data-access-key="restock" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm">
                             <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
@@ -2270,7 +2283,7 @@ function canSee(view){
 }
 function enforceModules(){
  if(!amvCurrent?.uid)return;
- const views=['ecommerce','pedidos','os','inbound','history','garage'];
+ const views=['ecommerce','pedidos','os','inbound','garage','history'];
  for(const v of views)for(const prefix of ['nav-','m-nav-']){
   const node=document.getElementById(prefix+v);if(!node)continue;
   node.toggleAttribute('data-restricted',!canSee(v));
@@ -3325,7 +3338,7 @@ const garageRef=id=>doc(db,...DATA,'settings',id);
 const garageId=()=> 'garage_'+crypto.randomUUID();
 const garageWritable=k=>isAdmin&&access(k);
 window.garageLoad=()=>{if(!access('garage'))return; if(garageUnsub)garageUnsub(); document.getElementById('garageError').textContent=''; garageUnsub=onSnapshot(query(collection(db,...DATA,'settings'),where('garageType','in',['product','movement'])),snap=>{if(!access('garage'))return;garageRows=[];garageLog=[];snap.forEach(d=>{const x={...d.data(),id:d.id};(x.garageType==='product'?garageRows:garageLog).push(x)});garageRender()},e=>{document.getElementById('garageError').textContent='Não foi possível carregar: '+e.message});};
-window.garageRender=()=>{if(!access('garage'))return;const q=document.getElementById('garageSearch').value.toLowerCase();const rows=garageRows.filter(x=>!x.archived);document.getElementById('garageAdd').hidden=!garageWritable('garageEdit');document.getElementById('garageSummary').textContent=rows.length+' produtos • '+rows.reduce((a,x)=>a+x.quantity,0)+' unidades • '+rows.filter(x=>x.quantity<=x.minimum).length+' com estoque baixo'+(!isAdmin?' • Somente consulta':'');document.getElementById('garageProducts').innerHTML=rows.filter(x=>[x.name,x.sku,x.category].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<article class="border rounded-xl p-3 space-y-2"><div class="flex gap-3 items-center">${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo||'')?`<img class="w-16 h-16 rounded-lg object-cover" src="${x.photo}">`:'<div class="w-16 h-16 bg-slate-100 rounded-lg grid place-items-center text-slate-400">Foto</div>'}<div class="min-w-0"><h4 class="font-bold break-words">${qrEsc(x.name)}</h4><p class="text-xs text-slate-500">${qrEsc(x.sku)} · ${qrEsc(x.category)}</p><p class="font-semibold ${x.quantity<=x.minimum?'text-rose-600':'text-emerald-600'}">${x.quantity} un. · mínimo ${x.minimum}</p></div></div><div class="flex flex-wrap gap-2 text-xs">${garageWritable('garageMove')?`<button data-gmove="${qrEsc(x.id)}" class="border rounded px-3 py-2">Entrada / saída</button>`:''}${garageWritable('garageEdit')?`<button data-gedit="${qrEsc(x.id)}" class="border rounded px-3 py-2">Editar</button><button data-garchive="${qrEsc(x.id)}" class="text-rose-600 px-2">Arquivar</button>`:''}</div></article>`).join('')||'<p class="text-slate-500">Nenhum produto encontrado.</p>';document.getElementById('garageHistory').innerHTML=garageLog.sort((a,b)=>b.at-a.at).slice(0,100).map(x=>`<div class="py-3 flex flex-wrap justify-between gap-2"><span>${qrEsc(x.name)} · ${qrEsc(x.kind)} · ${x.amount} un. · ${qrEsc(x.note||'')}</span><span class="text-slate-500">${qrEsc(x.by)} · ${new Date(x.at).toLocaleString('pt-BR')}</span></div>`).join('')||'<p class="text-slate-500 py-3">Nenhuma movimentação.</p>';};
+window.garageRender=()=>{if(!access('garage'))return;const q=document.getElementById('garageSearch').value.toLowerCase();const rows=garageRows.filter(x=>!x.archived);document.getElementById('garageAdd').hidden=!garageWritable('garageEdit');document.getElementById('garageSummary').textContent=rows.length+' produtos • '+rows.reduce((a,x)=>a+x.quantity,0)+' unidades • '+rows.filter(x=>x.quantity<=x.minimum).length+' com estoque baixo'+(!isAdmin?' • Somente consulta':'');document.getElementById('garageProducts').innerHTML=rows.filter(x=>[x.name,x.sku,x.category].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<article class="border rounded-xl p-3 space-y-2"><div class="flex gap-3 items-center">${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo||'')?`<img class="w-16 h-16 rounded-lg object-cover" src="${x.photo}">`:'<div class="w-16 h-16 bg-slate-100 rounded-lg grid place-items-center text-slate-400">Foto</div>'}<div class="min-w-0"><h4 class="font-bold break-words">${qrEsc(x.name)}</h4><p class="text-xs text-slate-500">${qrEsc(x.sku)} · ${qrEsc(x.category)}</p><p class="font-semibold ${x.quantity<=x.minimum?'text-rose-600':'text-emerald-600'}">${x.quantity} un. · mínimo ${x.minimum}</p></div></div><div class="flex flex-wrap gap-2 text-xs">${garageWritable('garageMove')?`<button data-gmove="${qrEsc(x.id)}" class="border rounded px-3 py-2">Entrada / saída</button>`:''}${garageWritable('garageEdit')?`<button data-gedit="${qrEsc(x.id)}" class="border rounded px-3 py-2">Editar</button><button data-garchive="${qrEsc(x.id)}" class="text-rose-600 px-2">Arquivar</button>`:''}</div></article>`).join('')||(rows.length ? '<p>Sem resultados para esta busca.</p>' : garageWritable('garageEdit') ? '<div><p class="mb-3">Nenhum produto cadastrado.</p><button type="button" class="garage-primary" onclick="window.garageEdit()">Cadastrar primeiro produto</button></div>' : '<p>Garagem vazia. O cadastro está disponível para administradores.</p>');document.getElementById('garageHistory').innerHTML=garageLog.sort((a,b)=>b.at-a.at).slice(0,100).map(x=>`<div class="py-3 flex flex-wrap justify-between gap-2"><span>${qrEsc(x.name)} · ${qrEsc(x.kind)} · ${x.amount} un. · ${qrEsc(x.note||'')}</span><span class="text-slate-500">${qrEsc(x.by)} · ${new Date(x.at).toLocaleString('pt-BR')}</span></div>`).join('')||'<p class="text-slate-500 py-3">Nenhuma movimentação.</p>';};
 const gInput=(label,id,type='text',value='',extra='')=>`<label class="block text-sm font-medium">${label}<input id="${id}" type="${type}" value="${qrEsc(value)}" ${extra} class="block border rounded-lg p-2 w-full mt-1"></label>`;
 function gDialog(title,fields,save){const d=document.getElementById('garageDialog'),f=document.getElementById('garageForm');document.getElementById('garageDialogTitle').textContent=title;document.getElementById('garageFields').innerHTML=fields;document.getElementById('garageFormError').textContent='';f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;try{await save();d.close()}catch(e){document.getElementById('garageFormError').textContent=e.message}finally{b.disabled=false}};d.showModal()}
 const gv=id=>document.getElementById(id).value;
@@ -3366,7 +3379,7 @@ if(!canSee(view))return;
                 if (el) el.classList.toggle('hidden', v !== currentView);
             });
 
-            const mainNavs = ['ecommerce', 'pedidos', 'os', 'inbound', 'history', 'garage'];
+            const mainNavs = ['ecommerce', 'pedidos', 'os', 'inbound', 'garage', 'history'];
             const adminNavs = ['categories', 'settings', 'trash'];
 
             mainNavs.forEach(n => {
