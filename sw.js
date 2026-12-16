@@ -1,7 +1,7 @@
 // A+ Estoque: service worker simples.
 // Páginas e arquivos do próprio site: tenta a internet primeiro e guarda uma cópia para abrir mesmo se a conexão cair.
 // Os dados (Firebase) nunca passam por aqui: continuam sempre ao vivo.
-const CACHE = 'a-estoqueshopee-v3-permissoes';
+const CACHE = 'a-estoqueshopee-v4-garagem';
 // Bibliotecas e fontes de CDN (versões fixas): abrem do aparelho e se atualizam em segundo plano.
 const CDN = /^(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com)$/;
 self.addEventListener('install', (e) => { self.skipWaiting(); });
